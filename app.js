@@ -1,3 +1,4 @@
+```javascript
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 // Supabase Configuration
@@ -18,6 +19,7 @@ const supabase = createClient(
 let products = [];
 let filtered = [];
 let visible = PAGE_SIZE;
+let isAdmin = false;
 
 
 // ------------------------------
@@ -43,7 +45,6 @@ function money(value) {
     maximumFractionDigits: 2
   });
 }
-
 
 function num(value) {
   if (
@@ -80,7 +81,6 @@ function column(headers, name) {
 
 // ------------------------------
 // EXCEL PARSER
-// Only 6 columns are extracted
 // ------------------------------
 
 async function parseExcel(file) {
@@ -132,21 +132,13 @@ async function parseExcel(file) {
     );
   }
 
-  // Extract ONLY the required six fields
   const result = rows.slice(1).map(row => ({
-
     code: String(row[indexes.code] ?? "").trim(),
-
     name: String(row[indexes.name] ?? "").trim(),
-
     with_tax: num(row[indexes.with_tax]),
-
     sales_rate_a: num(row[indexes.sales_rate_a]),
-
     sales_rate_b: num(row[indexes.sales_rate_b]),
-
     sales_rate_c: num(row[indexes.sales_rate_c])
-
   })).filter(product => product.code || product.name);
 
   if (!result.length) {
@@ -177,7 +169,6 @@ function makeCard(product) {
   const prices = document.createElement("div");
   prices.className = "prices";
 
-  // With Tax
   const tax = document.createElement("div");
 
   const taxLabel = document.createElement("small");
@@ -188,12 +179,10 @@ function makeCard(product) {
 
   tax.append(taxLabel, taxValue);
 
-  // Sales Rates
   const rate = document.createElement("div");
   rate.className = "rate";
 
   const select = document.createElement("select");
-
   select.setAttribute("aria-label", "Choose sales rate");
 
   const rateOptions = [
@@ -203,19 +192,14 @@ function makeCard(product) {
   ];
 
   rateOptions.forEach(([value, label]) => {
-
     const option = document.createElement("option");
-
     option.value = value;
     option.textContent = label;
-
     select.append(option);
-
   });
 
   const sale = document.createElement("div");
   sale.className = "sale";
-
   sale.textContent = money(product.sales_rate_a);
 
   select.onchange = () => {
@@ -223,9 +207,7 @@ function makeCard(product) {
   };
 
   rate.append(select, sale);
-
   prices.append(tax, rate);
-
   el.append(code, name, prices);
 
   return el;
@@ -239,42 +221,32 @@ function makeCard(product) {
 function renderSearch(query = "") {
 
   const target = $("searchResults");
-
   target.replaceChildren();
 
   query = query.trim().toLowerCase();
 
   if (!products.length) {
-
     target.innerHTML =
       '<div class="empty">No shared price list yet. Upload the first Excel file.</div>';
-
     return;
   }
 
   if (!query) {
-
     $("searchHint").textContent = "Start typing to search.";
-
     return;
   }
 
   const matches = products.filter(product =>
-
     String(product.code).toLowerCase().includes(query) ||
-
     String(product.name).toLowerCase().includes(query)
-
   ).slice(0, 80);
 
   $("searchHint").textContent =
     matches.length + " matching product(s)";
 
   if (!matches.length) {
-
     target.innerHTML =
       '<div class="empty">No matching products found.</div>';
-
     return;
   }
 
@@ -299,16 +271,13 @@ function renderAll(reset = true) {
     .toLowerCase();
 
   filtered = query
-
     ? products.filter(product =>
         String(product.code).toLowerCase().includes(query) ||
         String(product.name).toLowerCase().includes(query)
       )
-
     : products;
 
   const target = $("allResults");
-
   target.replaceChildren();
 
   filtered.slice(0, visible).forEach(product => {
@@ -318,10 +287,8 @@ function renderAll(reset = true) {
   $("loadMoreBtn").hidden = visible >= filtered.length;
 
   if (!filtered.length) {
-
     target.innerHTML =
       '<div class="empty">No products found.</div>';
-
   }
 }
 
@@ -336,11 +303,8 @@ function summary(meta) {
     products.length.toLocaleString("en-IN") + " products";
 
   $("fileStatus").textContent = meta
-
     ? `Latest file: ${meta.filename} · Updated: ${new Date(meta.updated_at).toLocaleString()}`
-
     : "No shared price list uploaded yet";
-
 }
 
 
@@ -353,13 +317,9 @@ async function loadProducts() {
   try {
 
     const { data, error } = await supabase
-
       .from(TABLE)
-
       .select("id,filename,products,updated_at,storage_path")
-
       .eq("id", 1)
-
       .maybeSingle();
 
     if (error) {
@@ -372,9 +332,7 @@ async function loadProducts() {
         : [];
 
     summary(data);
-
     renderSearch($("searchInput").value);
-
     renderAll();
 
     $("connectionStatus").textContent =
@@ -389,9 +347,107 @@ async function loadProducts() {
       "Could not load products: " + error.message,
       true
     );
+  }
+}
 
+
+// ------------------------------
+// ADMIN AUTHENTICATION
+// ------------------------------
+
+function updateAdminButtons() {
+  $("loginBtn").hidden = isAdmin;
+  $("logoutBtn").hidden = !isAdmin;
+  $("uploadBtn").hidden = !isAdmin;
+}
+
+
+async function checkAdminAccess(session) {
+
+  isAdmin = false;
+
+  if (session?.user) {
+
+    const { data, error } = await supabase
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id", session.user.id)
+      .maybeSingle();
+
+    if (error) {
+      console.error("Admin verification failed:", error);
+    } else {
+      isAdmin = Boolean(data);
+    }
   }
 
+  updateAdminButtons();
+
+  return isAdmin;
+}
+
+
+async function handleAdminLogin() {
+
+  const email = $("adminEmail").value.trim();
+  const password = $("adminPassword").value;
+
+  if (!email || !password) {
+    $("loginMessage").textContent =
+      "Enter your email and password.";
+    return;
+  }
+
+  $("confirmLoginBtn").disabled = true;
+  $("loginMessage").textContent = "Checking login…";
+
+  try {
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    const allowed = await checkAdminAccess(data.session);
+
+    if (!allowed) {
+      await supabase.auth.signOut();
+      throw Error("This account is not authorised as an admin.");
+    }
+
+    $("loginDialog").close();
+    $("adminPassword").value = "";
+    $("loginMessage").textContent = "";
+
+    say("Admin login successful. Excel upload is now available.");
+
+  } catch (error) {
+
+    $("loginMessage").textContent = error.message;
+
+  } finally {
+
+    $("confirmLoginBtn").disabled = false;
+
+  }
+}
+
+
+async function handleAdminLogout() {
+
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    say("Logout failed: " + error.message, true);
+    return;
+  }
+
+  isAdmin = false;
+  updateAdminButtons();
+
+  say("Logged out. Public search is still available.");
 }
 
 
@@ -400,6 +456,10 @@ async function loadProducts() {
 // ------------------------------
 
 async function uploadExcel(file) {
+
+  if (!isAdmin) {
+    throw Error("Admin login is required to upload Excel.");
+  }
 
   if (!file) {
     throw Error("Choose an Excel file.");
@@ -412,12 +472,10 @@ async function uploadExcel(file) {
   }
 
   $("confirmUploadBtn").disabled = true;
-
   $("uploadBtn").disabled = true;
 
   try {
 
-    // STEP 1: Read Excel
     say("Step 1/3: Reading Excel file…");
 
     const parsed = await parseExcel(file);
@@ -426,66 +484,46 @@ async function uploadExcel(file) {
       `Step 2/3: ${parsed.length} products read. Uploading original Excel…`
     );
 
-    // STEP 2: Upload original Excel to Storage
     const path = `current/Ruby_price_list.${ext}`;
 
     const mime = ext === "xls"
-
       ? "application/vnd.ms-excel"
-
       : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
     const { error: storageError } = await supabase
-
       .storage
-
       .from(BUCKET)
-
       .upload(path, file, {
         upsert: true,
         contentType: mime
       });
 
     if (storageError) {
-
       throw Error(
         "Storage upload failed: " + storageError.message
       );
-
     }
 
-    // STEP 3: Save only 6 fields to Database
     say("Step 3/3: Saving six product fields to Database…");
 
     const { error: dbError } = await supabase
-
       .from(TABLE)
-
       .upsert({
-
         id: 1,
-
         filename: file.name,
-
         storage_path: path,
-
         products: parsed,
-
         updated_at: new Date().toISOString()
-
       }, {
         onConflict: "id"
       });
 
     if (dbError) {
-
       throw Error(
         "Database update failed: " + dbError.message
       );
-
     }
 
-    // Update website
     products = parsed;
 
     summary({
@@ -494,15 +532,11 @@ async function uploadExcel(file) {
     });
 
     renderSearch("");
-
     renderAll();
 
     $("uploadDialog").close();
-
     $("fileInput").value = "";
-
-    $("selectedFileName").textContent =
-      "No file selected";
+    $("selectedFileName").textContent = "No file selected";
 
     say(
       `Success! ${products.length.toLocaleString("en-IN")} products uploaded successfully.`
@@ -516,7 +550,6 @@ async function uploadExcel(file) {
     $("uploadBtn").disabled = false;
 
   }
-
 }
 
 
@@ -525,6 +558,27 @@ async function uploadExcel(file) {
 // ------------------------------
 
 function setup() {
+
+  updateAdminButtons();
+
+  $("loginBtn").onclick = () => {
+    $("loginMessage").textContent = "";
+    $("adminEmail").value = "";
+    $("adminPassword").value = "";
+    $("loginDialog").showModal();
+  };
+
+  $("cancelLoginBtn").onclick = () => {
+    $("loginDialog").close();
+  };
+
+  $("confirmLoginBtn").onclick = handleAdminLogin;
+
+  $("logoutBtn").onclick = handleAdminLogout;
+
+  $("loginDialog").addEventListener("close", () => {
+    $("adminPassword").value = "";
+  });
 
   $("uploadBtn").onclick = () => {
     $("uploadDialog").showModal();
@@ -565,7 +619,6 @@ function setup() {
       $("uploadBtn").disabled = false;
 
     }
-
   };
 
   $("refreshBtn").onclick = loadProducts;
@@ -575,11 +628,8 @@ function setup() {
   };
 
   $("clearSearchBtn").onclick = () => {
-
     $("searchInput").value = "";
-
     renderSearch("");
-
   };
 
   $("allSearchInput").oninput = () => {
@@ -587,11 +637,8 @@ function setup() {
   };
 
   $("loadMoreBtn").onclick = () => {
-
     visible += PAGE_SIZE;
-
     renderAll(false);
-
   };
 
   document.querySelectorAll(".tab").forEach(tab => {
@@ -599,28 +646,21 @@ function setup() {
     tab.onclick = () => {
 
       document.querySelectorAll(".tab").forEach(item => {
-
         item.classList.toggle("active", item === tab);
-
       });
 
       document.querySelectorAll(".page").forEach(page => {
-
         page.classList.toggle(
           "active",
           page.id === tab.dataset.page
         );
-
       });
 
       if (tab.dataset.page === "allPage") {
         renderAll();
       }
-
     };
-
   });
-
 }
 
 
@@ -638,8 +678,7 @@ async function init() {
     SUPABASE_PUBLISHABLE_KEY === "YOUR_EXISTING_PUBLISHABLE_KEY"
   ) {
 
-    $("connectionStatus").textContent =
-      "Setup required";
+    $("connectionStatus").textContent = "Setup required";
 
     say(
       "Add your Supabase Publishable Key in app.js.",
@@ -647,11 +686,20 @@ async function init() {
     );
 
     return;
-
   }
 
-  await loadProducts();
+  const { data: sessionData } = await supabase.auth.getSession();
 
+  await checkAdminAccess(sessionData.session);
+
+  supabase.auth.onAuthStateChange((_event, session) => {
+    setTimeout(() => {
+      checkAdminAccess(session);
+    }, 0);
+  });
+
+  await loadProducts();
 }
 
 init();
+```
