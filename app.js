@@ -486,6 +486,12 @@ try {
 
   const parsed = await parseExcel(file);
   
+say(
+  "Step 2/3: " + parsed.length +
+  " products read. Uploading original Excel..."
+);
+  
+  
   const path = "current/Ruby_price_list." + ext;
 
   const mime = ext === "xls"
