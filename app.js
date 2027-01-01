@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 // Replace these with your Supabase Project URL and Publishable key.
-const SUPABASE_URL = "https://muhxfvjoyzupavssnneq.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://muhxfvjoyzupavssnneq.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_w2Yrap7vAAOQS9Sh03rExQ_jt6Anvjk";
 
 const TABLE = "ruby_price_list";
