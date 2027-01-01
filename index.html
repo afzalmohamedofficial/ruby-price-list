@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -19,7 +20,7 @@
     </div>
   </div>
 
-  <div>
+  <div class="header-actions">
     <button id="refreshBtn" class="secondary">Refresh</button>
     <button id="loginBtn" class="secondary">Admin Login</button>
     <button id="logoutBtn" class="secondary" hidden>Logout</button>
@@ -29,18 +30,10 @@
 
 <main>
 
-  <section class="intro">
-    <div>
-      <small>RUBY PRICE LIST</small>
-      <h1>Find a product. Check its price.</h1>
-      <p>Search using product code or product name.</p>
-    </div>
-
-    <aside>
-      <span id="connectionStatus">Connecting…</span>
-      <b id="productCount">0 products</b>
-      <small id="fileStatus">Loading latest list…</small>
-    </aside>
+  <section class="status-panel">
+    <span id="connectionStatus">Connecting…</span>
+    <b id="productCount">0 products</b>
+    <small id="fileStatus">Loading latest list…</small>
   </section>
 
   <nav>
@@ -49,36 +42,49 @@
   </nav>
 
   <section id="searchPage" class="page active">
+
     <label for="searchInput">Product code or name</label>
 
     <div class="search">
-      <input id="searchInput" type="search"
-        placeholder="Enter code or product name">
+      <input
+        id="searchInput"
+        type="search"
+        placeholder="Enter code or product name"
+      >
       <button id="clearSearchBtn">Clear</button>
     </div>
 
     <p id="searchHint">Start typing to search.</p>
+
     <div id="searchResults" class="results"></div>
+
   </section>
 
   <section id="allPage" class="page">
+
     <h2>All Products</h2>
 
-    <input id="allSearchInput" class="all-search"
-      type="search" placeholder="Filter products">
+    <input
+      id="allSearchInput"
+      class="all-search"
+      type="search"
+      placeholder="Filter products"
+    >
 
     <div id="allResults" class="results"></div>
 
     <button id="loadMoreBtn" class="secondary" hidden>
       Load more
     </button>
+
   </section>
 
   <p id="message" role="status"></p>
 
 </main>
 
-<!-- ADMIN LOGIN DIALOG -->
+<!-- ADMIN LOGIN -->
+
 <dialog id="loginDialog">
 
   <h2>Admin Login</h2>
@@ -93,8 +99,6 @@
     autocomplete="username"
   >
 
-  <br><br>
-
   <label for="adminPassword">Password</label>
   <input
     id="adminPassword"
@@ -105,12 +109,15 @@
 
   <p id="loginMessage" role="status"></p>
 
-  <button id="cancelLoginBtn" class="secondary">Cancel</button>
-  <button id="confirmLoginBtn" class="primary">Login</button>
+  <div class="dialog-actions">
+    <button id="cancelLoginBtn" class="secondary">Cancel</button>
+    <button id="confirmLoginBtn" class="primary">Login</button>
+  </div>
 
 </dialog>
 
-<!-- EXCEL UPLOAD DIALOG -->
+<!-- EXCEL UPLOAD -->
+
 <dialog id="uploadDialog">
 
   <h2>Upload latest Excel</h2>
@@ -124,10 +131,12 @@
 
   <p id="selectedFileName">No file selected</p>
 
-  <button id="cancelUploadBtn" class="secondary">Cancel</button>
-  <button id="confirmUploadBtn" class="primary" disabled>
-    Upload and publish
-  </button>
+  <div class="dialog-actions">
+    <button id="cancelUploadBtn" class="secondary">Cancel</button>
+    <button id="confirmUploadBtn" class="primary" disabled>
+      Upload and publish
+    </button>
+  </div>
 
 </dialog>
 
