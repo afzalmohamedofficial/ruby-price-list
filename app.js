@@ -303,18 +303,13 @@ function summary(meta) {
     products.length.toLocaleString("en-IN") + " products";
 
   if (meta) {
-
     $("fileStatus").textContent =
-      "Latest file: " +
-      meta.filename +
-      " · Updated: " +
+      "Latest file: " + meta.filename +
+      " - Updated: " +
       new Date(meta.updated_at).toLocaleString();
-
   } else {
-
     $("fileStatus").textContent =
       "No shared price list uploaded yet";
-
   }
 }
 
