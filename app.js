@@ -477,39 +477,40 @@ async function uploadExcel(file) {
     throw Error("Only .xls and .xlsx files are supported.");
   }
 
-  $("confirmUploadBtn").disabled = true;
-  $("uploadBtn").disabled = true;
+$("confirmUploadBtn").disabled = true;
+$("uploadBtn").disabled = true;
 
-  try {
+try {
 
-    say("Step 1/3: Reading Excel file…");
+  say("Step 1/3: Reading Excel file...");
 
-    const parsed = await parseExcel(file);
+  const parsed = await parseExcel(file);
 
-    say(
-      `Step 2/3: ${parsed.length} products read. Uploading original Excel…`
+  say(
+    "Step 2/3: " + parsed.length +
+    " products read. Uploading original Excel..."
+  );
+
+  const path = "current/Ruby_price_list." + ext;
+
+  const mime = ext === "xls"
+    ? "application/vnd.ms-excel"
+    : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+  const { error: storageError } = await supabase
+    .storage
+    .from(BUCKET)
+    .upload(path, file, {
+      upsert: true,
+      contentType: mime
+    });
+
+  if (storageError) {
+    throw Error(
+      "Storage upload failed: " + storageError.message
     );
-
-    const path = `current/Ruby_price_list.${ext}`;
-
-    const mime = ext === "xls"
-      ? "application/vnd.ms-excel"
-      : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-
-    const { error: storageError } = await supabase
-      .storage
-      .from(BUCKET)
-      .upload(path, file, {
-        upsert: true,
-        contentType: mime
-      });
-
-    if (storageError) {
-      throw Error(
-        "Storage upload failed: " + storageError.message
-      );
-    }
-
+  }
+  
     say("Step 3/3: Saving six product fields to Database…");
 
     const { error: dbError } = await supabase
