@@ -7,37 +7,135 @@
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
+
 <body>
+
 <header>
-  <div class="brand"><span>R</span><div><b>Ruby Price Viewer</b><small>Shared product price list</small></div></div>
-  <div><button id="refreshBtn" class="secondary">Refresh</button> <button id="uploadBtn" class="primary">Upload Excel</button></div>
+  <div class="brand">
+    <span>R</span>
+    <div>
+      <b>Ruby Price Viewer</b>
+      <small>Shared product price list</small>
+    </div>
+  </div>
+
+  <div>
+    <button id="refreshBtn" class="secondary">Refresh</button>
+    <button id="loginBtn" class="secondary">Admin Login</button>
+    <button id="logoutBtn" class="secondary" hidden>Logout</button>
+    <button id="uploadBtn" class="primary" hidden>Upload Excel</button>
+  </div>
 </header>
+
 <main>
+
   <section class="intro">
-    <div><small>RUBY PRICE LIST</small><h1>Find a product. Check its price.</h1><p>Search using product code or product name.</p></div>
-    <aside><span id="connectionStatus">Connecting…</span><b id="productCount">0 products</b><small id="fileStatus">Loading latest list…</small></aside>
+    <div>
+      <small>RUBY PRICE LIST</small>
+      <h1>Find a product. Check its price.</h1>
+      <p>Search using product code or product name.</p>
+    </div>
+
+    <aside>
+      <span id="connectionStatus">Connecting…</span>
+      <b id="productCount">0 products</b>
+      <small id="fileStatus">Loading latest list…</small>
+    </aside>
   </section>
-  <nav><button class="tab active" data-page="searchPage">Search</button><button class="tab" data-page="allPage">All Products</button></nav>
+
+  <nav>
+    <button class="tab active" data-page="searchPage">Search</button>
+    <button class="tab" data-page="allPage">All Products</button>
+  </nav>
+
   <section id="searchPage" class="page active">
     <label for="searchInput">Product code or name</label>
-    <div class="search"><input id="searchInput" type="search" placeholder="Enter code or product name"><button id="clearSearchBtn">Clear</button></div>
-    <p id="searchHint">Start typing to search.</p><div id="searchResults" class="results"></div>
+
+    <div class="search">
+      <input id="searchInput" type="search"
+        placeholder="Enter code or product name">
+      <button id="clearSearchBtn">Clear</button>
+    </div>
+
+    <p id="searchHint">Start typing to search.</p>
+    <div id="searchResults" class="results"></div>
   </section>
+
   <section id="allPage" class="page">
-    <h2>All Products</h2><input id="allSearchInput" class="all-search" type="search" placeholder="Filter products">
-    <div id="allResults" class="results"></div><button id="loadMoreBtn" class="secondary" hidden>Load more</button>
+    <h2>All Products</h2>
+
+    <input id="allSearchInput" class="all-search"
+      type="search" placeholder="Filter products">
+
+    <div id="allResults" class="results"></div>
+
+    <button id="loadMoreBtn" class="secondary" hidden>
+      Load more
+    </button>
   </section>
+
   <p id="message" role="status"></p>
+
 </main>
-<dialog id="uploadDialog">
-  <h2>Upload latest Excel</h2>
-  <p>Select an .xls or .xlsx file. Original file is stored in Supabase Storage and product data is updated in Supabase Database.</p>
-  <input id="fileInput" type="file" accept=".xls,.xlsx">
-  <p id="selectedFileName">No file selected</p>
-  <button id="cancelUploadBtn" class="secondary">Cancel</button>
-  <button id="confirmUploadBtn" class="primary" disabled>Upload and publish</button>
+
+<!-- ADMIN LOGIN DIALOG -->
+<dialog id="loginDialog">
+
+  <h2>Admin Login</h2>
+
+  <p>Login with your administrator account to manage the price list.</p>
+
+  <label for="adminEmail">Email Address</label>
+  <input
+    id="adminEmail"
+    type="email"
+    placeholder="Enter admin email"
+    autocomplete="username"
+  >
+
+  <br><br>
+
+  <label for="adminPassword">Password</label>
+  <input
+    id="adminPassword"
+    type="password"
+    placeholder="Enter password"
+    autocomplete="current-password"
+  >
+
+  <p id="loginMessage" role="status"></p>
+
+  <button id="cancelLoginBtn" class="secondary">Cancel</button>
+  <button id="confirmLoginBtn" class="primary">Login</button>
+
 </dialog>
-<footer>Ruby Price Viewer · Shared data powered by Supabase</footer>
+
+<!-- EXCEL UPLOAD DIALOG -->
+<dialog id="uploadDialog">
+
+  <h2>Upload latest Excel</h2>
+
+  <p>
+    Select an .xls or .xlsx file. Original file is stored in
+    Supabase Storage and product data is updated in Supabase Database.
+  </p>
+
+  <input id="fileInput" type="file" accept=".xls,.xlsx">
+
+  <p id="selectedFileName">No file selected</p>
+
+  <button id="cancelUploadBtn" class="secondary">Cancel</button>
+  <button id="confirmUploadBtn" class="primary" disabled>
+    Upload and publish
+  </button>
+
+</dialog>
+
+<footer>
+  Ruby Price Viewer · Shared data powered by Supabase
+</footer>
+
 <script type="module" src="app.js"></script>
+
 </body>
 </html>
