@@ -302,9 +302,20 @@ function summary(meta) {
   $("productCount").textContent =
     products.length.toLocaleString("en-IN") + " products";
 
-  $("fileStatus").textContent = meta
-    ? `Latest file: ${meta.filename} · Updated: ${new Date(meta.updated_at).toLocaleString()}`
-    : "No shared price list uploaded yet";
+  if (meta) {
+
+    $("fileStatus").textContent =
+      "Latest file: " +
+      meta.filename +
+      " · Updated: " +
+      new Date(meta.updated_at).toLocaleString();
+
+  } else {
+
+    $("fileStatus").textContent =
+      "No shared price list uploaded yet";
+
+  }
 }
 
 
