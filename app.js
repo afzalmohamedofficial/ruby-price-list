@@ -540,9 +540,11 @@ try {
     $("fileInput").value = "";
     $("selectedFileName").textContent = "No file selected";
 
-    say(
-      `Success! ${products.length.toLocaleString("en-IN")} products uploaded successfully.`
-    );
+say(
+  "Success! " +
+  products.length.toLocaleString("en-IN") +
+  " products uploaded successfully."
+);
 
   } finally {
 
